@@ -50,7 +50,9 @@ interface LayerData {
 interface ViewInput {
   [key: string]: unknown;
   xlabel?: string; ylabel?: string; xscale?: string; yscale?: string;
-  xlim?: NumRange; ylim?: NumRange; grid?: boolean; invert_y?: boolean; legend?: boolean;
+  xlim?: NumRange; ylim?: NumRange; grid?: boolean; grid_x?: boolean; grid_y?: boolean;
+  grid_color?: string; grid_width?: number; grid_style?: string; grid_opacity?: number;
+  invert_y?: boolean; legend?: boolean;
 }
 interface Layer {
   kind?: string; subplot?: number; hidden?: boolean; label?: string; legend?: boolean;
@@ -85,7 +87,9 @@ export interface RenderResult { axes: Axis[]; pickables: Pickable[]; cssW: numbe
 interface View {
   title: string | null; xlabel: string | null; ylabel: string | null;
   xlim: NumRange | null; ylim: NumRange | null;
-  xscale: string; yscale: string; grid: boolean; invert_y: boolean; legend: boolean;
+  xscale: string; yscale: string; grid: boolean; grid_x: boolean; grid_y: boolean;
+  grid_color: string | null; grid_width: number; grid_style: string; grid_opacity: number;
+  invert_y: boolean; legend: boolean;
 }
 interface Plot2DStatic {
   render(canvas: HTMLCanvasElement, spec: Spec, store: Store, opts?: RenderOptions): RenderResult;
@@ -251,12 +255,14 @@ import { niceStep, ticksLinear, ticksLog, fmtNum, extent, padRange, union, quant
   function mergeView(fig: FigureMeta, group: Layer[]): View {
     const base = {
       title: null, xlabel: null, ylabel: null, xlim: null, ylim: null,
-      xscale: "linear", yscale: "linear", grid: true, invert_y: false, legend: true,
+      xscale: "linear", yscale: "linear", grid: true, grid_x: true, grid_y: true,
+      grid_color: null, grid_width: 1, grid_style: "solid", grid_opacity: 1,
+      invert_y: false, legend: true,
     };
     const merged: Record<string, unknown> = { ...base };
     for (const layer of group) {
       const v = layer.view || {};
-      for (const key of ["xlabel", "ylabel", "xscale", "yscale", "xlim", "ylim", "grid", "invert_y"]) {
+      for (const key of ["xlabel", "ylabel", "xscale", "yscale", "xlim", "ylim", "grid", "grid_x", "grid_y", "grid_color", "grid_width", "grid_style", "grid_opacity", "invert_y", "legend"]) {
         if (v[key] != null && v[key] !== "" ) merged[key] = v[key];
       }
     }
@@ -342,22 +348,29 @@ import { niceStep, ticksLinear, ticksLog, fmtNum, extent, padRange, union, quant
     ctx.fillRect(box.x, box.y, box.w, box.h);
 
     if (view.grid !== false) {
-      ctx.strokeStyle = tokens.grid || "rgba(148,163,184,.22)";
-      ctx.lineWidth = 1;
+      const dash = view.grid_style === "dashed" ? [5, 4]
+        : view.grid_style === "dotted" ? [1.5, 3]
+          : view.grid_style === "dashdot" ? [6, 3, 1.5, 3] : [];
+      ctx.save();
+      ctx.strokeStyle = view.grid_color || tokens.grid || "rgba(148,163,184,.22)";
+      ctx.lineWidth = view.grid_width ?? 1;
+      ctx.globalAlpha = view.grid_color ? (view.grid_opacity ?? 1) : 1;
+      ctx.setLineDash(dash);
       const xt = sx.ticks(Math.max(3, Math.min(9, Math.round(box.w / 90))));
       const yt = sy.ticks(Math.max(3, Math.min(9, Math.round(box.h / 55))));
       ctx.beginPath();
-      for (const v of xt.ticks) {
+      if (view.grid_x !== false) for (const v of xt.ticks) {
         const px = sx.to(v)!;
         if (px == null) continue;
         ctx.moveTo(px, box.y); ctx.lineTo(px, box.y + box.h);
       }
-      for (const v of yt.ticks) {
+      if (view.grid_y !== false) for (const v of yt.ticks) {
         const py = sy.to(v)!;
         if (py == null) continue;
         ctx.moveTo(box.x, py); ctx.lineTo(box.x + box.w, py);
       }
       ctx.stroke();
+      ctx.restore();
     }
 
     ctx.strokeStyle = tokens.muted || "#94a3b8";
