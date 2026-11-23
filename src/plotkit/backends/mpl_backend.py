@@ -2026,10 +2026,14 @@ def to_figure(
                     for layer in group
                 )
             ]
+            legend_loc = str(fig_cfg.get("legend_loc") or "best")
+            if legend_loc in ("auto", "none"):
+                legend_loc = "best"
             legend = ax.legend(
                 [h for h, _ in keep],
                 [lab for _, lab in keep],
                 fontsize=float(fonts.get("legend", 11)),
+                loc=legend_loc,
                 frameon=False,
             )
             if legend is not None:

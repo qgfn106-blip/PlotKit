@@ -78,7 +78,22 @@ import { ticksLinear, ticksLog, fmtNum, extent, padRange, union, quantile, hexAl
   }
   function render(canvas, spec, store, opts) {
     opts = opts || {};
-    const tokens = opts.tokens || {};
+    const fig = spec.figure || {};
+    const tokens = Object.assign({}, opts.tokens || {});
+    {
+      const fonts = fig.fonts || {};
+      const cssFont = (size, fallback) => typeof size === "number" && isFinite(size) && size > 0 ? Math.max(6, Math.round(size)) + 'px system-ui, "Microsoft YaHei", sans-serif' : fallback;
+      tokens.fontTitle = cssFont(fonts.title, FONT_TITLE);
+      tokens.fontTick = cssFont(fonts.tick, FONT_SMALL);
+      tokens.fontAxis = cssFont(fonts.axis, FONT_SMALL);
+      tokens.fontLegend = cssFont(fonts.legend, FONT_SMALL);
+      if (typeof fig.facecolor === "string" && fig.facecolor.trim()) tokens.paper = fig.facecolor.trim();
+      if (typeof fig.text_color === "string" && fig.text_color.trim()) tokens.text = fig.text_color.trim();
+      if (typeof fig.axis_color === "string" && fig.axis_color.trim()) {
+        tokens.muted = fig.axis_color.trim();
+        if (!tokens.grid) tokens.grid = fig.axis_color.trim();
+      }
+    }
     const dpr = Math.min(3, opts.dpr || window.devicePixelRatio || 1);
     const cssW = Math.max(120, canvas.clientWidth | 0 || opts.width || 640);
     const cssH = Math.max(100, canvas.clientHeight | 0 || opts.height || 420);
@@ -91,7 +106,6 @@ import { ticksLinear, ticksLog, fmtNum, extent, padRange, union, quantile, hexAl
     ctx.clearRect(0, 0, cssW, cssH);
     ctx.fillStyle = tokens.paper || "#0f172a";
     ctx.fillRect(0, 0, cssW, cssH);
-    const fig = spec.figure || {};
     const layers = (spec.layers || []).filter((l) => !l.hidden);
     const compact = cssH < 320;
     const pad = { left: compact ? 52 : 62, right: compact ? 12 : 18, top: fig.title ? compact ? 30 : 40 : compact ? 16 : 24, bottom: compact ? 34 : 46 };
@@ -101,7 +115,7 @@ import { ticksLinear, ticksLog, fmtNum, extent, padRange, union, quantile, hexAl
     const pickables = [];
     if (fig.title) {
       ctx.fillStyle = tokens.text || "#e2e8f0";
-      ctx.font = FONT_TITLE;
+      ctx.font = tokens.fontTitle || FONT_TITLE;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       ctx.fillText(String(fig.title), cssW / 2, 12);
@@ -273,7 +287,7 @@ import { ticksLinear, ticksLog, fmtNum, extent, padRange, union, quantile, hexAl
     ctx.strokeStyle = tokens.muted || "#94a3b8";
     ctx.lineWidth = 1;
     ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
-    ctx.font = FONT_SMALL;
+    ctx.font = tokens.fontTick || FONT_SMALL;
     ctx.fillStyle = tokens.muted || "#94a3b8";
     const xt = sx.ticks(Math.max(3, Math.min(9, Math.round(box.w / 90))));
     ctx.textAlign = "center";
@@ -295,7 +309,7 @@ import { ticksLinear, ticksLog, fmtNum, extent, padRange, union, quantile, hexAl
   function drawAxisTitles(ctx, axis, view, tokens) {
     const { box } = axis;
     ctx.fillStyle = tokens.muted || "#94a3b8";
-    ctx.font = FONT_SMALL;
+    ctx.font = tokens.fontAxis || FONT_SMALL;
     if (view.xlabel) {
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
@@ -772,7 +786,7 @@ import { ticksLinear, ticksLog, fmtNum, extent, padRange, union, quantile, hexAl
     const items = drawn.filter((it) => it.layer.legend !== false && it.series);
     if (!items.length) return;
     const { box } = axis;
-    ctx.font = FONT_SMALL;
+    ctx.font = tokens.fontLegend || FONT_SMALL;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     let y = box.y + 12;
