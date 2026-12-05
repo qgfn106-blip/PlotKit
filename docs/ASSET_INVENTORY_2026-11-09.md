@@ -5,12 +5,12 @@
 
 ## 依据与范围
 
-- 裁定：`docs/PLOTKIT_P0_DECISIONS_2026-11-09.md` ⑥「批准『编目 → 归档 → LFS/移出』，否决直接删，本轮不做」；第 1 步「先 `git ls-files docs/` 出全量清单，逐个标注『是否 D1–D38 / spec 的决策证据』；**未标注前不删任何 PNG**」。
-- 清单命令全文：`git -C PlotKit ls-files docs/`（本表 102 行，全部为 tracked 文件）。
+- 裁定：`docs/PLOTKIT_P0_DECISIONS_2026-11-09.md` ⑥「批准『编目 → 归档 → LFS/移出』，否决直接删，本轮不做」；第 1 步「先 `git ls-files docs/` 出全量清单，逐个标注『是否 D1–D41 / spec 的决策证据』；**未标注前不删任何 PNG**」。
+- 清单命令全文：`git -C PlotKit ls-files docs/`（本表 138 行（2026-11-24 复核），全部为 tracked 文件）。
 - 字节命令全文：`git -C PlotKit ls-files docs/ | while IFS= read -r f; do printf '%s|%s\n' "$f" "$(wc -c < "PlotKit/$f")"; done`，在仓库根 `E:/Python/MyPython/ProjectPoint` 执行；`wc -c` 取工作树当前字节。
-- 汇总（实测，非编造）：tracked 文件 102 个，合计 `29930760` 字节；按扩展名 `76 png / 17 md / 2 svg / 2 json / 2 gif / 1 npy / 1 html / 1 gz`。
-- 本表中 `docs/BENCHMARKS.md` 的 `2667` 字节是 ⑧ 数字表删除**改写后**的工作树字节；`docs/bench_baseline.json` 的 `2179` 字节是工作树当前值（该文件已被并行改动，属 lead / p0-gates 范围，本任务未碰）。
-- 范围外：本轮新建且尚未 tracked 的 `docs/UPDATE_LOG.md`、`docs/tickets/`、`docs/decisions/`、`docs/specs/2026-11-09-p0-contract-freeze.md`、`docs/ASSET_INVENTORY_2026-11-09.md`（本文件自身）不在 `git ls-files docs/` 结果内，故不入表。
+- 汇总（2026-11-24 复核：tracked 文件 138 个；总数 `29930760` 字节与下列扩展名分布为 2026-11-09 历史快照）：按扩展名 `76 png / 17 md / 2 svg / 2 json / 2 gif / 1 npy / 1 html / 1 gz`。
+- 本表中 `docs/BENCHMARKS.md` 的字节数为 `3671`（2026-11-24 复核；`2667` 是 ⑧ 数字表删除**改写后**的历史快照值）；`docs/bench_baseline.json` 为 `8206`（2026-11-24 复核；`2179` 为历史快照值）。
+- 范围外（2026-11-24 复核）：`docs/UPDATE_LOG.md` 现已 tracked；`docs/tickets/`、`docs/decisions/`、`docs/specs/2026-11-09-p0-contract-freeze.md` 不在 `git ls-files docs/` 结果内，故不入表；`docs/ASSET_INVENTORY_2026-11-09.md`（本文件自身）为 2026-11-09 快照。
 - 判定口径（2026-11-10 N4 更新，按用户裁定『仅逐行标注』）：`是否决策证据` 列——凡 `docs/adr/*.md`、`docs/DESIGN_v0.md`、`docs/REQUIREMENTS_AND_PROGRESS.md` 标「是」；其余：技术文档/机器数据/归档包/生成物标「否（类型）」；`png/gif/svg` 标「待核对（演示图）」（未与 D1–D39/spec 逐张比对前不判为非证据）。`处置` 列——决策证据/技术文档/机器数据/生成物标「保留」；全部 `png/gif/svg` 演示图标「可归档候选（不删，需单独审批后处置）」。本轮**只标注、不删除、不移动、不改 `.gitattributes`、不启用 LFS**；任何实际处置（归档/LFS/移出）须另行单独审批。
 
 ## 全量清单
@@ -38,7 +38,7 @@
 | docs/archive/plotkit-pre-plotview-2026-11-02.tar.gz | 619142 | 否（归档包） | 保留（既有归档包） |
 | docs/axes3d_mpl.png | 113737 | 待核对（演示图；未与 D1–D39/spec 逐张比对前不判为非证据） | 可归档候选（核实证据前不处置） |
 | docs/axes3d_pyvista.png | 44209 | 待核对（演示图；未与 D1–D39/spec 逐张比对前不判为非证据） | 可归档候选（核实证据前不处置） |
-| docs/bench_baseline.json | 2179 | 否（机器数据/工具输入） | 保留（机器数据） |
+| docs/bench_baseline.json | 8206 | 否（机器数据/工具输入） | 保留（机器数据） |
 | docs/browser_inset.png | 113959 | 待核对（演示图；未与 D1–D39/spec 逐张比对前不判为非证据） | 可归档候选（核实证据前不处置） |
 | docs/browser_paper.png | 97909 | 待核对（演示图；未与 D1–D39/spec 逐张比对前不判为非证据） | 可归档候选（核实证据前不处置） |
 | docs/crop_arrow.png | 5306 | 待核对（演示图；未与 D1–D39/spec 逐张比对前不判为非证据） | 可归档候选（核实证据前不处置） |

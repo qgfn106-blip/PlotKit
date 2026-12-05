@@ -19,7 +19,7 @@
 - **零 CDN**：渲染在后端完成，前端不引任何外部脚本，断网可用
 - **三种展示出口**：Jupyter 内联 → PySide6 原生窗口 → 系统浏览器（自动探测，可强制）
 
-> 设计口径见 [docs/DESIGN_v0.md](docs/DESIGN_v0.md)（早期 D1–D23）与 [docs/REQUIREMENTS_AND_PROGRESS.md](docs/REQUIREMENTS_AND_PROGRESS.md)（现行 D1–D38，含 D33 架构变更）。
+> 设计口径见 [docs/DESIGN_v0.md](docs/DESIGN_v0.md)（早期 D1–D23）与 [docs/REQUIREMENTS_AND_PROGRESS.md](docs/REQUIREMENTS_AND_PROGRESS.md)（现行 D1–D41，含 D33 架构变更）。
 
 ## 安装
 
@@ -85,7 +85,7 @@ src/plotkit/
 ├─ api/         native（Figure） / mpl_proxy（ax.plot 风格代理）
 ├─ server/      app（REST + 二进制序列） / live（后台线程 uvicorn） / assets（静态资源定位）
 ├─ runtime/     sink（三出口探测） / window（QtWebEngine 窗口）
-├─ desktop/     pywebview + WebView2 桌面壳（D39）
+├─ desktop/     pywebview + WebView2 桌面壳（desktop extra，见 INSTALL.md）
 └─ static/      index.html / app.css / app.js（由 app.ts 经 esbuild 构建，产物已提交）
 ```
 
@@ -367,11 +367,11 @@ fig.add("volume", {"x": "x", "y": "y", "z": "z", "values": "w"},
 ## 当前状态
 
 - ✅ P0 spec / P1 store / P2 双后端（plotly 已退役）/ P3 API + 服务 + 前端（124 项测试为历史阶段数；当前基线 589 passed，真实浏览器渲染已核对）
-- ✅ P13-00 mpl 渲染管线：`/api/render`（像素尺寸 + xlim/ylim + 回放游标）、ETag/304 缓存、前端图像层（拖动变换 + 停手 120 ms 重绘 + hover 读数）、presets / `fig.add()` / strict（250 项测试为历史阶段数；1200×700×6×20k 实测 ~310 ms，目标 <120 ms 待优化）
+- ✅ P13-00 mpl 渲染管线：`/api/render`（像素尺寸 + xlim/ylim + 回放游标）、ETag/304 缓存、前端图像层（拖动变换 + 停手 120 ms 重绘 + hover 读数）、presets / `fig.add()` / strict（250 项测试为历史阶段数；1200×700×6×20k 历史实测 ~310 ms；D21/P13-08 优化后热重绘 48 ms / 冷导出 111 ms，均已达标）
 - ✅ v0.2 论文级能力：误差棒、对数轴朴素标签、刻度样式、逐级字号、装饰、内嵌子图 + 拖拽
 - ✅ v0.2 交互：撤销/重做、图层分组、菜单栏 + 快捷键、`layout.json`、构图缓存 + GZip（**115 项测试**为历史阶段数；当前基线 589 passed）
-- ✅ P5 接 netlab：分析组「绘图」子页签 + 可停靠/分离内嵌窗口（netlab 侧 **347 项测试**）
-- ⏳ P4 延迟：热重绘 14–23 ms，冷启动 862 ms（门槛已改为「热重绘 <50 ms + 冷启动 <1 s」）
+- ✅ P5 接 netlab：分析组「绘图」子页签 + 可停靠/分离内嵌窗口（netlab 侧 **1475 passed / 1 skipped**，2026-11-18）
+- ✅ P4 延迟：热重绘 48 ms、冷导出 111 ms，均已达标（门槛「热重绘 <50 ms + 冷启动/导出 <1 s」）
 - ⏳ P6 删旧：netlab 的时间序列 canvas 仍在，等 PlotKit 补齐回放/预计算/多画布后再删
 - ✅ 动画：`fig.set_anim(frames=40, fps=20)` → `/api/anim` 出 GIF，前端「动画」按钮播放
 - ✅ **54 种 kind 全部实现**（以 `plotkit.kinds()` 为准，覆盖 2D/3D、统计、频谱、场图等）；见 **[docs/REQUIREMENTS_AND_PROGRESS.md](docs/REQUIREMENTS_AND_PROGRESS.md) §3**（票单 P13-00…08）
