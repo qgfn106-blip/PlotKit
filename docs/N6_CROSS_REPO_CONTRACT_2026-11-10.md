@@ -15,20 +15,20 @@ evidence_head: 9dc0ef9
 与并行会话冲突时禁改 `netlab/plotkit_bridge.py`」，本轮**只做只读诊断，不修改 NetlabHome
 任何文件**。
 
-## 1. 版本区间「0.2 / 0.3」出现的全部位置（实测）
+## 1. 版本区间「0.3 / 0.4」出现的全部位置（实测）
 
 | # | 位置 | 形式 | 是否生成物 |
 |---|---|---|---|
-| 1 | `PlotKit/pyproject.toml:7` | `version = "0.2.1"` | 手写（PlotKit 自身版本） |
-| 2 | `PlotKit/src/plotkit/schema/compat_matrix.json:5-6` | `package_version_min:"0.2"` / `package_version_max_exclusive:"0.3"` | PlotKit 侧机器真源（P0 ⑨） |
-| 3 | `NetlabHome/docs/canonical/contracts/compatibility.yaml` | `plotkit.min:"0.2.0"` / `max_exclusive:"0.3.0"`（注释自称「唯一真源」） | netlab 侧机器真源 |
-| 4 | `NetlabHome/netlab/contracts/generated.py:5-6` | `PLOTKIT_MIN=(0,2,0)` / `PLOTKIT_MAX_EXCLUSIVE=(0,3,0)` | **由 #3 生成**（`tools/gen_contracts.py`） |
-| 5 | `NetlabHome/pyproject.toml:25-26` | `plotkit = ["plotkit>=0.2,<0.3"]` | **手写**，非生成 |
+| 1 | `PlotKit/pyproject.toml:7` | `version = "0.3.0"` | 手写（PlotKit 自身版本） |
+| 2 | `PlotKit/src/plotkit/schema/compat_matrix.json:5-6` | `package_version_min:"0.3"` / `package_version_max_exclusive:"0.4"` | PlotKit 侧机器真源（P0 ⑨） |
+| 3 | `NetlabHome/docs/canonical/contracts/compatibility.yaml` | `plotkit.min:"0.3.0"` / `max_exclusive:"0.4.0"`（注释自称「唯一真源」） | netlab 侧机器真源 |
+| 4 | `NetlabHome/netlab/contracts/generated.py:5-6` | `PLOTKIT_MIN=(0,3,0)` / `PLOTKIT_MAX_EXCLUSIVE=(0,4,0)` | **由 #3 生成**（`tools/gen_contracts.py`） |
+| 5 | `NetlabHome/pyproject.toml:25-26` | `plotkit = ["plotkit>=0.3,<0.4"]` | **手写**，非生成 |
 | 6 | `NetlabHome/netlab/plotkit_bridge.py:124` | `PLOTKIT_MIN <= _version_tuple(version) < PLOTKIT_MAX_EXCLUSIVE`（用 #4 常量） | 用生成常量 |
-| 7 | `NetlabHome/netlab/plotkit_bridge.py:129` | 错误串 `不在 >=0.2,<0.3 兼容范围内` | **手写字符串**，非生成 |
-| 8 | `NetlabHome/netlab/plotkit_bridge.py:191` | 提示串 `pip install 'plotkit>=0.2,<0.3'` | **手写字符串**，非生成 |
+| 7 | `NetlabHome/netlab/plotkit_bridge.py:129` | 错误串 `不在 >=0.3,<0.4 兼容范围内` | **手写字符串**，非生成 |
+| 8 | `NetlabHome/netlab/plotkit_bridge.py:191` | 提示串 `pip install 'plotkit>=0.3,<0.4'` | **手写字符串**，非生成 |
 
-当前三方数值一致（均 0.2.0 / 0.3.0），且 PlotKit 版本 `0.2.1` 落在区间内。
+当前三方数值一致（2026-11-24 复核：均 0.3.0 / 0.4.0），且 PlotKit 版本 `0.3.0` 落在区间内。
 
 ## 2. netlab 仓内已有的一致性机制（好的一面）
 
@@ -48,7 +48,7 @@ evidence_head: 9dc0ef9
    **没有任何机器检查把两者绑定**。今天数值一致纯属手工同步，任一侧单独 bump
    （例如 PlotKit 升 0.3 或 Netlab 改 min）不会被对方 CI 拦下。
 2. **仓内两处未纳入生成/检查的手写重复**：`NetlabHome/pyproject.toml:26` 的
-   `"plotkit>=0.2,<0.3"` 与 `plotkit_bridge.py:129/:191` 的错误/提示字符串，
+   `"plotkit>=0.3,<0.4"` 与 `plotkit_bridge.py:129/:191` 的错误/提示字符串（2026-11-24 复核值），
    都**不是**由 `compatibility.yaml` 生成，`gen_contracts.py --check` 与
    `test_compat_matrix.py` 都不覆盖它们 → 与常量漂移时不会报红。
 3. 因此 **C-4「单一主人」尚未落地**：区间契约事实上由两个仓各持一份真源 +
