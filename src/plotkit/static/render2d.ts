@@ -65,7 +65,7 @@ interface FigureMeta {
   xlim?: NumRange | null; ylim?: NumRange | null;
   fonts?: { title?: number; axis?: number; tick?: number; legend?: number; annotation?: number };
   size?: [number, number] | null;
-  facecolor?: string; text_color?: string; axis_color?: string;
+  facecolor?: string; axes_facecolor?: string; text_color?: string; axis_color?: string;
 }
 export interface Spec { figure?: FigureMeta; layers?: Layer[]; }
 interface Series {
@@ -192,11 +192,12 @@ import { niceStep, ticksLinear, ticksLog, fmtNum, extent, padRange, union, quant
           ? Math.max(6, Math.round(size)) + 'px system-ui, "Microsoft YaHei", sans-serif'
           : fallback
       );
-      tokens.fontTitle = cssFont(fonts.title, FONT_TITLE);
-      tokens.fontTick = cssFont(fonts.tick, FONT_SMALL);
-      tokens.fontAxis = cssFont(fonts.axis, FONT_SMALL);
-      tokens.fontLegend = cssFont(fonts.legend, FONT_SMALL);
+      tokens.fontTitle = cssFont(fonts.title, tokens.fontTitle || FONT_TITLE);
+      tokens.fontTick = cssFont(fonts.tick, tokens.fontTick || FONT_SMALL);
+      tokens.fontAxis = cssFont(fonts.axis, tokens.fontAxis || FONT_SMALL);
+      tokens.fontLegend = cssFont(fonts.legend, tokens.fontLegend || FONT_SMALL);
       if (typeof fig.facecolor === "string" && fig.facecolor.trim()) tokens.paper = fig.facecolor.trim();
+      if (typeof fig.axes_facecolor === "string" && fig.axes_facecolor.trim()) tokens.plot = fig.axes_facecolor.trim();
       if (typeof fig.text_color === "string" && fig.text_color.trim()) tokens.text = fig.text_color.trim();
       if (typeof fig.axis_color === "string" && fig.axis_color.trim()) {
         tokens.muted = fig.axis_color.trim();

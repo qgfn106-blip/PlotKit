@@ -105,6 +105,34 @@ def test_unknown_field_is_warning_and_preserved():
     assert json.loads(spec_io.dumps(spec))["future_flag"] == {"x": 1}
 
 
+def test_grid_and_facecolor_keys_are_whitelisted():
+    spec, store = base_spec()
+    spec["layers"][0]["view"].update(
+        {
+            "grid_x": True,
+            "grid_y": True,
+            "grid_color": "#223344",
+            "grid_width": 1.2,
+            "grid_style": "dashed",
+            "grid_opacity": 0.6,
+            "legend": False,
+        }
+    )
+    spec["figure"].update(
+        {
+            "facecolor": "#04070d",
+            "axes_facecolor": "#04070d",
+            "text_color": "#e6edf3",
+            "axis_color": "#8899aa",
+        }
+    )
+    report = validate_spec(spec, store=store)
+    assert report.ok, report.as_dict()
+    codes = {i.code for i in report.warnings}
+    assert "layer.view.unknown" not in codes
+    assert "figure.unknown" not in codes
+
+
 def test_limits_must_be_two_numbers():
     spec, store = base_spec()
     spec["layers"][0]["view"]["xlim"] = [0]
