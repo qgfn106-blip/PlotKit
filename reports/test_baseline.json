@@ -1,5 +1,5 @@
 {
-  "collected": 589,
+  "collected": 590,
   "generated_by": "python -m pytest -o addopts= --collect-only -q",
   "profiles": {
     "ci_no_extras": {
